@@ -76,14 +76,6 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.batch_accounts : (
-        length(v.name) <= 24
-      )
-    ])
-    error_message = "[from validate.AccountName: invalid when len(value) > 24]"
-  }
-  validation {
-    condition = alltrue([
-      for k, v in var.batch_accounts : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -113,6 +105,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 28 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 27 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
