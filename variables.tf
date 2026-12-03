@@ -76,6 +76,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.batch_accounts : (
+        (can(regex("^[a-z0-9]+$", v.name))) && (length(v.name) >= 3 && length(v.name) <= 24)
+      )
+    ])
+    error_message = "all of: lowercase letters and numbers only are allowed; must be between 3 and 24 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_accounts : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -100,11 +108,99 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.batch_accounts : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_accounts : (
+        v.storage_account_authentication_mode == null || (contains(["BatchAccountManagedIdentity", "StorageKeys"], v.storage_account_authentication_mode))
+      )
+    ])
+    error_message = "must be one of: BatchAccountManagedIdentity, StorageKeys"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_accounts : (
+        v.allowed_authentication_modes == null || (alltrue([for x in v.allowed_authentication_modes : contains(["AAD", "SharedKey", "TaskAuthenticationToken"], x)]))
+      )
+    ])
+    error_message = "must be one of: AAD, SharedKey, TaskAuthenticationToken"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_accounts : (
+        v.pool_allocation_mode == null || (contains(["BatchService", "UserSubscription"], v.pool_allocation_mode))
+      )
+    ])
+    error_message = "must be one of: BatchService, UserSubscription"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_accounts : (
+        v.network_profile == null || (v.network_profile.account_access == null || (v.network_profile.account_access.default_action == null || (contains(["Allow", "Deny"], v.network_profile.account_access.default_action))))
+      )
+    ])
+    error_message = "must be one of: Allow, Deny"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_accounts : (
+        v.network_profile == null || (v.network_profile.account_access == null || (v.network_profile.account_access.ip_rule == null || alltrue([for item in v.network_profile.account_access.ip_rule : (can(regex("^([0-9]{1,3}\\.){3}[0-9]{1,3}(/([0-9]|[1-2][0-9]|30))?$", item.ip_range)))])))
+      )
+    ])
+    error_message = "must start with IPV4 address and/or slash, number of bits (0-30) as prefix. Example: 127.0.0.1/8"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_accounts : (
+        v.network_profile == null || (v.network_profile.account_access == null || (v.network_profile.account_access.ip_rule == null || alltrue([for item in v.network_profile.account_access.ip_rule : (item.action == null || (contains(["Allow"], item.action)))])))
+      )
+    ])
+    error_message = "must be one of: Allow"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_accounts : (
+        v.network_profile == null || (v.network_profile.node_management_access == null || (v.network_profile.node_management_access.default_action == null || (contains(["Allow", "Deny"], v.network_profile.node_management_access.default_action))))
+      )
+    ])
+    error_message = "must be one of: Allow, Deny"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_accounts : (
+        v.network_profile == null || (v.network_profile.node_management_access == null || (v.network_profile.node_management_access.ip_rule == null || alltrue([for item in v.network_profile.node_management_access.ip_rule : (can(regex("^([0-9]{1,3}\\.){3}[0-9]{1,3}(/([0-9]|[1-2][0-9]|30))?$", item.ip_range)))])))
+      )
+    ])
+    error_message = "must start with IPV4 address and/or slash, number of bits (0-30) as prefix. Example: 127.0.0.1/8"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_accounts : (
+        v.network_profile == null || (v.network_profile.node_management_access == null || (v.network_profile.node_management_access.ip_rule == null || alltrue([for item in v.network_profile.node_management_access.ip_rule : (item.action == null || (contains(["Allow"], item.action)))])))
+      )
+    ])
+    error_message = "must be one of: Allow"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_accounts : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.batch_accounts : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 27 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 15 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
